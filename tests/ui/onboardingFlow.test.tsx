@@ -70,9 +70,10 @@ describe('asistente de diagnóstico (flujo completo)', () => {
     // Paso 7: Resumen y confirmar
     await user.click(await screen.findByRole('button', { name: 'Confirmar y empezar' }));
 
-    expect(await screen.findByRole('heading', { name: 'Cuentas' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Presupuesto' })).toBeInTheDocument();
+    expect(await screen.findByText(/4\.800\.000/)).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Cuentas' }));
     expect(await screen.findByText('Patrimonio neto')).toBeInTheDocument();
-    expect(screen.getAllByText(/4\.800\.000/).length).toBeGreaterThan(0);
     expect(screen.getByText('Emergencias')).toBeInTheDocument();
     expect(screen.getByText('24 % del cupo usado')).toBeInTheDocument();
     expect(screen.getByText(/5 ene/)).toBeInTheDocument();

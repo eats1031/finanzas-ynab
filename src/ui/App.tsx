@@ -13,13 +13,22 @@ import { ComingSoon } from './features/ComingSoon';
 import { OnboardingWizard } from './features/onboarding/OnboardingWizard';
 import { SettingsScreen } from './features/settings/SettingsScreen';
 import { AppLayout } from './layout/AppLayout';
+import { ToastProvider } from './components/overlay';
+import { AccountDetail } from './features/accounts/AccountDetail';
+import { BudgetScreen } from './features/budget/BudgetScreen';
+import { QuickEntryProvider } from './features/transactions/QuickEntry';
+import { TransactionsScreen } from './features/transactions/TransactionsScreen';
 import { useApplyTheme } from './theme/useTheme';
 
 export function App({ db, today }: { db?: FinanzasDB; today?: string }) {
   return (
     <DbProvider db={db}>
       <HashRouter>
-        <Root today={today} />
+        <ToastProvider>
+          <QuickEntryProvider today={today}>
+            <Root today={today} />
+          </QuickEntryProvider>
+        </ToastProvider>
       </HashRouter>
     </DbProvider>
   );
@@ -45,17 +54,14 @@ function Root({ today }: { today?: string }) {
       <Route path="/diagnostico" element={<EditOnboarding today={today} />} />
       <Route element={<AppLayout />}>
         <Route path="/cuentas" element={<AccountsScreen today={today} />} />
-        <Route path="/presupuesto" element={
-          <ComingSoon title="Presupuesto" phase={2} items={['Asignar dinero a categorías', 'Por Asignar y reservas de tarjetas', 'Mover dinero entre categorías']} />
-        } />
-        <Route path="/movimientos" element={
-          <ComingSoon title="Movimientos" phase={2} items={['Registro rápido en 3 toques', 'Gastos con TC y Addi', 'Transferencias y costos financieros', 'Filtros y conciliación']} />
-        } />
+        <Route path="/cuentas/:id" element={<AccountDetail today={today} />} />
+        <Route path="/presupuesto" element={<BudgetScreen today={today} />} />
+        <Route path="/movimientos" element={<TransactionsScreen today={today} />} />
         <Route path="/analisis" element={
           <ComingSoon title="Análisis" phase={3} items={['Flujo de caja y tasa de ahorro', 'Ejecución del presupuesto', 'Salud de crédito y alertas', 'Días de respaldo']} />
         } />
         <Route path="/ajustes" element={<SettingsScreen />} />
-        <Route path="*" element={<Navigate to="/cuentas" replace />} />
+        <Route path="*" element={<Navigate to="/presupuesto" replace />} />
       </Route>
     </Routes>
   );
@@ -70,7 +76,7 @@ function EditOnboarding({ today }: { today?: string }) {
   return (
     <OnboardingWizard
       initial={initial}
-      onDone={() => navigate('/cuentas', { replace: true })}
+      onDone={() => navigate('/presupuesto', { replace: true })}
       onCancel={() => navigate('/ajustes')}
     />
   );

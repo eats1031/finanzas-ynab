@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { Link } from 'react-router-dom';
 import type { CreditView, DepositView } from '../../../domain/accounts/overview';
 import { formatPercent } from '../../../domain/interest/effectiveAnnual';
 import { todayInBogota } from '../../../domain/dates';
@@ -50,6 +51,7 @@ export function AccountsScreen({ today = todayInBogota() }: { today?: string }) 
         <section className="space-y-3">
           <h2 className="px-1 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Efectivo y ahorro</h2>
           {overview.deposits.map((d) => <DepositCard key={d.account.id} view={d} />)}
+          <p className="px-1 text-xs text-slate-500 dark:text-slate-400">Toca una cuenta para ver sus movimientos o conciliarla.</p>
         </section>
 
         {overview.credits.length > 0 && (
@@ -79,7 +81,7 @@ function DepositCard({ view }: { view: DepositView }) {
         <div className="flex items-center gap-2.5">
           <span className={cx('h-2.5 w-2.5 rounded-full', INSTITUTION_DOT[view.account.institution])} />
           <div>
-            <p className="font-semibold">{view.account.name}</p>
+            <Link to={`/cuentas/${view.account.id}`} className="font-semibold underline-offset-2 active:underline">{view.account.name}</Link>
             <RateChip view={view} />
           </div>
         </div>
@@ -90,7 +92,7 @@ function DepositCard({ view }: { view: DepositView }) {
           {view.pockets.map((p) => (
             <div key={p.account.id} className="flex items-start justify-between gap-3 pl-5">
               <div>
-                <p className="text-sm">{p.account.name}</p>
+                <Link to={`/cuentas/${p.account.id}`} className="text-sm">{p.account.name}</Link>
                 <RateChip view={p} />
               </div>
               <Amount value={p.balance} className="text-sm font-medium" />
@@ -115,7 +117,7 @@ function CreditCard({ view }: { view: CreditView }) {
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className={cx('h-2.5 w-2.5 rounded-full', INSTITUTION_DOT[account.institution])} />
-          <p className="font-semibold">{account.name}</p>
+          <Link to={`/cuentas/${account.id}`} className="font-semibold">{account.name}</Link>
         </div>
         <div className="text-right">
           <p className="text-xs text-slate-500 dark:text-slate-400">Deuda</p>

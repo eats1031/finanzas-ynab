@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { cx } from '../components/ui';
+import { Fab } from '../features/transactions/QuickEntry';
 
 const icon = (d: string) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden>
@@ -18,9 +19,10 @@ const TABS = [
 export function AppLayout() {
   return (
     <div className="mx-auto min-h-dvh max-w-lg pt-safe">
-      <main className="pb-28">
+      <main className="pb-32">
         <Outlet />
       </main>
+      <Fab />
       <nav
         aria-label="Principal"
         className="fixed inset-x-0 bottom-0 z-10 border-t border-sky-100 bg-white/85 pb-safe backdrop-blur-xl dark:border-ink-800 dark:bg-ink-950/85"
