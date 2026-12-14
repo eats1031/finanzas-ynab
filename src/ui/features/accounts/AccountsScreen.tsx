@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import type { CreditView, DepositView } from '../../../domain/accounts/overview';
 import { formatPercent } from '../../../domain/interest/effectiveAnnual';
+import { monthlyToEA } from '../../../domain/loans/loans';
 import { todayInBogota } from '../../../domain/dates';
 import { loadAccountsOverview } from '../../../data/repositories/accountsRepo';
 import { Amount, Card, cx, ProgressBar } from '../../components/ui';
@@ -20,12 +21,17 @@ const INSTITUTION_DOT: Record<string, string> = {
 export function AccountsScreen({ today = todayInBogota() }: { today?: string }) {
   const db = useDb();
   const overview = useLiveQuery(() => loadAccountsOverview(db, today), [db, today]);
+  const archived = useLiveQuery(async () => (await db.accounts.toArray()).filter((a) => a.closed).sort((a, b) => a.name.localeCompare(b.name)), [db]);
   if (!overview) return null;
   const { totals, totalYield } = overview;
 
   return (
     <>
-      <ScreenHeader title="Cuentas" />
+      <ScreenHeader title="Cuentas" action={
+        <Link to="/cuentas/nueva" className="ml-2 inline-flex min-h-10 items-center rounded-full bg-sky-100 px-4 text-sm font-semibold text-sky-800 dark:bg-sky-950 dark:text-sky-200">
+          + Agregar cuenta, tarjeta o crédito
+        </Link>
+      } />
       <div className="space-y-5 px-5">
         <Card className="bg-gradient-to-br from-sky-100 to-mint-100 ring-sky-200 dark:from-sky-950 dark:to-mint-950 dark:ring-sky-900">
           <p className="text-sm font-medium text-sky-800 dark:text-sky-200">Patrimonio neto</p>
@@ -59,6 +65,19 @@ export function AccountsScreen({ today = todayInBogota() }: { today?: string }) 
             <h2 className="px-1 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Tarjetas y créditos</h2>
             {overview.credits.map((c) => <CreditCard key={c.account.id} view={c} />)}
           </section>
+        )}
+
+        {archived && archived.length > 0 && (
+          <details className="rounded-3xl px-1 pb-4">
+            <summary className="min-h-10 cursor-pointer py-2 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              Archivadas ({archived.length})
+            </summary>
+            <ul className="space-y-1 pt-1">
+              {archived.map((a) => (
+                <li key={a.id}><Link to={`/cuentas/${a.id}`} className="block min-h-10 py-2 text-slate-600 dark:text-slate-300">{a.name}</Link></li>
+              ))}
+            </ul>
+          </details>
         )}
       </div>
     </>
@@ -117,7 +136,14 @@ function CreditCard({ view }: { view: CreditView }) {
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className={cx('h-2.5 w-2.5 rounded-full', INSTITUTION_DOT[account.institution])} />
-          <Link to={`/cuentas/${account.id}`} className="font-semibold">{account.name}</Link>
+          <div>
+            <Link to={`/cuentas/${account.id}`} className="font-semibold">{account.name}</Link>
+            {account.type === 'loan' && account.monthlyRate !== undefined && (
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {account.lenderType === 'person' ? 'Persona · ' : ''}{formatPercent(account.monthlyRate)} mensual · {formatPercent(monthlyToEA(account.monthlyRate))} E.A.
+              </p>
+            )}
+          </div>
         </div>
         <div className="text-right">
           <p className="text-xs text-slate-500 dark:text-slate-400">Deuda</p>
@@ -137,6 +163,12 @@ function CreditCard({ view }: { view: CreditView }) {
         <p className="text-sm text-slate-600 dark:text-slate-300">
           {account.installmentsRemaining} cuotas de <Amount value={account.installmentAmount} />
         </p>
+      )}
+      {account.type === 'loan' && account.installmentAmount !== undefined && debt > 0 && (
+        <p className="text-sm text-slate-600 dark:text-slate-300">Cuota de <Amount value={account.installmentAmount} /></p>
+      )}
+      {account.type === 'loan' && debt === 0 && account.principal !== undefined && (
+        <p className="text-sm text-mint-700 dark:text-mint-300">Capital cubierto</p>
       )}
       {(view.nextStatementDate || view.nextDueDate) && (
         <div className="flex gap-4 text-sm">

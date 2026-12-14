@@ -373,7 +373,7 @@ export function buildInitialState(answers: OnboardingAnswers, deps: BuildDeps): 
   if (answers.addi) {
     const addi = answers.addi;
     const account = addAccount({
-      name: 'Addi', institution: 'addi', type: 'installment', onBudget: true,
+      name: 'Addi', institution: 'addi', type: 'installment', onBudget: true, lender: 'Addi', lenderType: 'entity',
       installmentsRemaining: addi.installmentsRemaining, installmentAmount: addi.installmentAmount,
       ...(addi.dueDay ? { dueDay: addi.dueDay } : {}),
     });

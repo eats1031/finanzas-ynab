@@ -10,7 +10,7 @@ export interface SettingRow {
 
 export const DB_NAME = 'finanzas-ynab';
 /** Sube con cada cambio de esquema; cada versión nueva lleva su migración y su prueba. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export class FinanzasDB extends Dexie {
   accounts!: EntityTable<Account, 'id'>;
@@ -34,6 +34,19 @@ export class FinanzasDB extends Dexie {
       statements: 'id, accountId, dueDate',
       settings: 'key',
     });
+    // v2: créditos (entidad, tasa mensual, capital) y pagos agrupados. Solo agrega campos: no borra nada.
+    this.version(2)
+      .stores({
+        transactions: 'id, accountId, date, categoryId, kind, transferPairId, paymentGroupId, [accountId+date]',
+      })
+      .upgrade(async (tx) => {
+        await tx.table('accounts').toCollection().modify((account: Account) => {
+          if (account.type === 'installment' && !account.lender) {
+            account.lender = 'Addi';
+            account.lenderType = 'entity';
+          }
+        });
+      });
   }
 
   /** Tablas con datos financieros (todo menos ajustes). */

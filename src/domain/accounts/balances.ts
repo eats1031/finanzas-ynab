@@ -20,7 +20,7 @@ export function balancesByAccount(
 }
 
 export function isLiability(account: Pick<Account, 'type'>): boolean {
-  return account.type === 'credit_card' || account.type === 'installment';
+  return account.type === 'credit_card' || account.type === 'installment' || account.type === 'loan';
 }
 
 /** Deuda positiva a partir del saldo de una cuenta de crédito. */

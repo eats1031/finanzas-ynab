@@ -2,8 +2,13 @@ import type { COP } from './money';
 import type { ISODate, MonthKey } from './dates';
 
 export type Institution = 'nu' | 'nequi' | 'davivienda' | 'addi' | 'otro';
-/** deposit = cuenta de ahorros/billetera · pocket = Cajita Nu o bolsillo Nequi */
-export type AccountType = 'deposit' | 'pocket' | 'credit_card' | 'installment';
+/**
+ * deposit = cuenta de ahorros/billetera · pocket = Cajita Nu o bolsillo Nequi
+ * credit_card = tarjeta · installment = crédito por cuotas del diagnóstico (Addi)
+ * loan = crédito o préstamo con entidad o persona (capital vs. intereses)
+ */
+export type AccountType = 'deposit' | 'pocket' | 'credit_card' | 'installment' | 'loan';
+export type LenderType = 'entity' | 'person';
 
 export interface Account {
   id: string;
@@ -18,6 +23,15 @@ export interface Account {
   dueDay?: number;
   installmentsRemaining?: number;
   installmentAmount?: COP;
+  /** créditos: entidad o persona que prestó */
+  lender?: string;
+  lenderType?: LenderType;
+  /** créditos: tasa mensual pactada como decimal (2,16 % = 0.0216) */
+  monthlyRate?: number;
+  /** créditos: monto original (capital) */
+  principal?: COP;
+  /** créditos: capital que ya estaba pagado antes de registrarlo en la app */
+  capitalPaidBefore?: COP;
   closed: boolean;
   sortOrder: number;
   createdAt: string;
@@ -81,6 +95,10 @@ export interface Transaction {
   costType?: FinancialCostType;
   payee?: string;
   memo?: string;
+  /** une las partes de un mismo pago (ej. capital + intereses de un crédito) */
+  paymentGroupId?: string;
+  /** en intereses de créditos: el crédito al que corresponden */
+  relatedAccountId?: string;
   cleared: ClearedStatus;
   createdAt: string;
   updatedAt: string;

@@ -124,10 +124,12 @@ interface PercentInputProps {
   onChange: (value: number | null) => void;
   hint?: string;
   error?: string;
+  /** texto a la derecha: "% E.A." por defecto, "% mensual" para créditos */
+  suffix?: string;
 }
 
 /** Tasa en % E.A. Acepta coma o punto decimal. Vacío = sin tasa. Inválido = NaN (lo rechaza la validación). */
-export function PercentInput({ label, value, onChange, hint, error }: PercentInputProps) {
+export function PercentInput({ label, value, onChange, hint, error, suffix = '% E.A.' }: PercentInputProps) {
   const [text, setText] = useState(() =>
     value === null || Number.isNaN(value) ? '' : formatPercent(value).replace(/\s?%$/, '').replace(/\u00a0/g, ''),
   );
@@ -141,7 +143,7 @@ export function PercentInput({ label, value, onChange, hint, error }: PercentInp
             autoComplete="off"
             placeholder="Ej. 8,25"
             aria-invalid={!!error}
-            className={cx(inputClass(!!error), 'pr-16')}
+            className={cx(inputClass(!!error), 'pr-24')}
             value={text}
             onChange={(e) => {
               const next = e.target.value;
@@ -150,7 +152,7 @@ export function PercentInput({ label, value, onChange, hint, error }: PercentInp
               else onChange(parsePercent(next) ?? Number.NaN);
             }}
           />
-          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-slate-400">% E.A.</span>
+          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-slate-400">{suffix}</span>
         </div>
       )}
     </Field>

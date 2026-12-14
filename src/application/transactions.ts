@@ -32,9 +32,18 @@ export interface SaveOptions {
   countsAsInstallment?: boolean;
 }
 
+/** Todas las partes de un movimiento: las dos patas de una transferencia y, en pagos de crédito, capital + intereses. */
 async function legsOf(db: FinanzasDB, tx: Transaction): Promise<Transaction[]> {
-  if (!tx.transferPairId) return [tx];
-  return db.transactions.where('transferPairId').equals(tx.transferPairId).toArray();
+  const found = new Map<string, Transaction>([[tx.id, tx]]);
+  if (tx.paymentGroupId) {
+    for (const t of await db.transactions.where('paymentGroupId').equals(tx.paymentGroupId).toArray()) found.set(t.id, t);
+  }
+  for (const t of [...found.values()]) {
+    if (t.transferPairId) {
+      for (const leg of await db.transactions.where('transferPairId').equals(t.transferPairId).toArray()) found.set(leg.id, leg);
+    }
+  }
+  return [...found.values()];
 }
 
 function assertEditable(legs: Transaction[]): void {
@@ -59,6 +68,7 @@ export async function saveDraft(
       if (!existing) throw new Error('El movimiento ya no existe');
       const legs = await legsOf(db, existing);
       assertEditable(legs);
+      if (existing.paymentGroupId) throw new Error('Los pagos de crédito no se editan: elimínalo y regístralo de nuevo.');
       await db.transactions.bulkDelete(legs.map((l) => l.id));
       // se conserva la fecha de creación original
       for (const tx of created) tx.createdAt = existing.createdAt;

@@ -15,6 +15,7 @@ import { SettingsScreen } from './features/settings/SettingsScreen';
 import { AppLayout } from './layout/AppLayout';
 import { ToastProvider } from './components/overlay';
 import { AccountDetail } from './features/accounts/AccountDetail';
+import { NewAccountScreen } from './features/accounts/NewAccountScreen';
 import { BudgetScreen } from './features/budget/BudgetScreen';
 import { QuickEntryProvider } from './features/transactions/QuickEntry';
 import { TransactionsScreen } from './features/transactions/TransactionsScreen';
@@ -54,6 +55,7 @@ function Root({ today }: { today?: string }) {
       <Route path="/diagnostico" element={<EditOnboarding today={today} />} />
       <Route element={<AppLayout today={today} />}>
         <Route path="/cuentas" element={<AccountsScreen today={today} />} />
+        <Route path="/cuentas/nueva" element={<NewAccountScreen today={today} />} />
         <Route path="/cuentas/:id" element={<AccountDetail today={today} />} />
         <Route path="/presupuesto" element={<BudgetScreen today={today} />} />
         <Route path="/movimientos" element={<TransactionsScreen today={today} />} />

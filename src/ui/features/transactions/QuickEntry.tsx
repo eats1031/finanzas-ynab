@@ -135,6 +135,19 @@ function QuickEntryForm({
 
   const title = editId ? 'Editar movimiento' : `Nuevo ${KIND_LABEL[kind].toLowerCase()}`;
 
+  if (editingTx?.paymentGroupId && editingTx.cleared !== 'reconciled') {
+    return (
+      <Sheet open onClose={onClose} title="Pago de crédito">
+        <Notice tone="info">
+          Este movimiento es parte de un pago de cuota (abono a capital + intereses). No se edita por partes:
+          si te equivocaste, elimínalo y regístralo de nuevo desde el crédito.
+        </Notice>
+        {error && <Notice tone="error">{error}</Notice>}
+        <Button variant="secondary" className="w-full text-coral-700 dark:text-coral-300" onClick={remove}>Eliminar el pago completo</Button>
+      </Sheet>
+    );
+  }
+
   if (locked) {
     return (
       <Sheet open onClose={onClose} title="Movimiento">

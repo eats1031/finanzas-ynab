@@ -14,10 +14,12 @@ const rate = z.number().min(0).max(1);
 const account = z.object({
   id: z.string().min(1), name: z.string().min(1),
   institution: z.enum(['nu', 'nequi', 'davivienda', 'addi', 'otro']),
-  type: z.enum(['deposit', 'pocket', 'credit_card', 'installment']),
+  type: z.enum(['deposit', 'pocket', 'credit_card', 'installment', 'loan']),
   parentAccountId: z.string().optional(), onBudget: z.boolean(), rateEA: rate.optional(),
   creditLimit: int.optional(), statementDay: day.optional(), dueDay: day.optional(),
   installmentsRemaining: int.optional(), installmentAmount: int.optional(),
+  lender: z.string().optional(), lenderType: z.enum(['entity', 'person']).optional(),
+  monthlyRate: rate.optional(), principal: int.optional(), capitalPaidBefore: int.optional(),
   closed: z.boolean(), sortOrder: z.number(), createdAt: z.string(), updatedAt: z.string(),
 });
 const costType = z.enum(['interest', 'handling_fee', 'insurance', 'gmf', 'other']);
@@ -35,6 +37,7 @@ const transaction = z.object({
   categoryId: z.string().optional(), transferPairId: z.string().optional(),
   incomeType: z.enum(['salary', 'extra', 'yield']).optional(), costType: costType.optional(),
   payee: z.string().optional(), memo: z.string().optional(),
+  paymentGroupId: z.string().optional(), relatedAccountId: z.string().optional(),
   cleared: z.enum(['pending', 'cleared', 'reconciled']), createdAt: z.string(), updatedAt: z.string(),
 });
 const reconciliation = z.object({ id: z.string(), accountId: z.string(), date, bankBalance: int, appBalance: int, adjustmentTxId: z.string().optional() });
@@ -131,7 +134,9 @@ export async function restoreBackup(db: FinanzasDB, backup: Backup): Promise<voi
   await db.transaction('rw', [...db.dataTables, db.settings], async () => {
     await Promise.all([...db.dataTables, db.settings].map((t) => t.clear()));
     const d = backup.data;
-    await db.accounts.bulkAdd(d.accounts);
+    // respaldos de la versión 1: misma actualización que la migración de Dexie
+    await db.accounts.bulkAdd(d.accounts.map((a) =>
+      a.type === 'installment' && !a.lender ? { ...a, lender: 'Addi', lenderType: 'entity' as const } : a));
     await db.categoryGroups.bulkAdd(d.categoryGroups);
     await db.categories.bulkAdd(d.categories);
     await db.monthBudgets.bulkAdd(d.monthBudgets);
