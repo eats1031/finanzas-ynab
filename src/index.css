@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
+
+  /* Menta / salvia: disponibilidad, ahorro, rendimiento positivo */
+  --color-mint-50: #f1f8f4;
+  --color-mint-100: #dcefe3;
+  --color-mint-200: #bce0ca;
+  --color-mint-300: #93cba9;
+  --color-mint-400: #66b086;
+  --color-mint-500: #43946a;
+  --color-mint-600: #327855;
+  --color-mint-700: #2a6046;
+  --color-mint-800: #244d3a;
+  --color-mint-900: #1f4031;
+  --color-mint-950: #0f241b;
+
+  /* Coral suave: solo sobregastos y alertas */
+  --color-coral-100: #fde4e1;
+  --color-coral-300: #f5aaa2;
+  --color-coral-400: #f28b82;
+  --color-coral-500: #e5675c;
+  --color-coral-600: #c94f45;
+  --color-coral-900: #4a1d19;
+
+  /* Superficies OLED en modo oscuro */
+  --color-ink-950: #000000;
+  --color-ink-900: #0b0f0e;
+  --color-ink-800: #141a19;
+  --color-ink-700: #1f2725;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-mint-50 text-slate-900 antialiased dark:bg-ink-950 dark:text-slate-100;
+    overscroll-behavior-y: none;
+  }
+  input {
+    @apply text-base; /* 16px evita el zoom automático de iOS */
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
