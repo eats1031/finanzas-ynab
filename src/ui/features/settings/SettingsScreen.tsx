@@ -7,6 +7,7 @@ import { getAllSettings, setSetting, type ThemePreference } from '../../../data/
 import { Button, Card, cx, Notice } from '../../components/ui';
 import { useDb } from '../../db-context';
 import { ScreenHeader } from '../../layout/ScreenHeader';
+import { BackupSection } from './BackupSection';
 
 const THEMES: Array<[ThemePreference, string]> = [['light', 'Claro'], ['dark', 'Oscuro'], ['system', 'Sistema']];
 
@@ -64,8 +65,9 @@ export function SettingsScreen() {
               Espacio usado: {(usage.usage / 1024).toFixed(0)} KB
             </p>
           )}
-          <p className="text-sm text-slate-500 dark:text-slate-400">Respaldos a iCloud Drive: llegan en la Fase 3.</p>
         </Card>
+
+        <BackupSection settings={settings} />
 
         <Card className="space-y-3">
           <h2 className="font-semibold">Diagnóstico inicial</h2>

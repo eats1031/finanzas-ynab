@@ -34,6 +34,8 @@ export interface InstallmentAnswer {
   debt: COP;
   installmentsRemaining: number;
   installmentAmount: COP;
+  /** día del mes en que se paga la cuota (opcional, para alertas) */
+  dueDay?: number;
 }
 
 export type DebtProduct = 'tcNu' | 'tcDavivienda' | 'addi';
@@ -183,6 +185,9 @@ export function validateAnswers(answers: OnboardingAnswers): ValidationResult {
     const addi = answers.addi;
     checkAmount(errors, 'addi.debt', addi.debt, 'Deuda de Addi');
     checkAmount(errors, 'addi.installmentAmount', addi.installmentAmount, 'Valor de cuota de Addi');
+    if (addi.dueDay !== undefined && addi.dueDay !== 0 && !isValidDayOfMonth(addi.dueDay)) {
+      errors.push({ path: 'addi.dueDay', message: 'Addi: el día de pago debe estar entre 1 y 31' });
+    }
     if (isCOP(addi.debt) && addi.debt > 0) {
       if (!Number.isInteger(addi.installmentsRemaining) || addi.installmentsRemaining < 1) {
         errors.push({ path: 'addi.installmentsRemaining', message: 'Addi: las cuotas restantes deben ser 1 o más' });
@@ -370,6 +375,7 @@ export function buildInitialState(answers: OnboardingAnswers, deps: BuildDeps): 
     const account = addAccount({
       name: 'Addi', institution: 'addi', type: 'installment', onBudget: true,
       installmentsRemaining: addi.installmentsRemaining, installmentAmount: addi.installmentAmount,
+      ...(addi.dueDay ? { dueDay: addi.dueDay } : {}),
     });
     addDebtProduct('addi', account, addi.debt);
   }

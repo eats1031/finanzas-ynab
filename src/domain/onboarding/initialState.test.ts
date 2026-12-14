@@ -77,6 +77,13 @@ describe('validación del diagnóstico', () => {
     );
   });
 
+  it('día de pago de Addi opcional pero válido', () => {
+    expect(errorPaths(sampleAnswers({ addi: { debt: 600_000, installmentsRemaining: 3, installmentAmount: 200_000, dueDay: 32 } }))).toEqual(['addi.dueDay']);
+    expect(errorPaths(sampleAnswers({ addi: { debt: 600_000, installmentsRemaining: 3, installmentAmount: 200_000, dueDay: 0 } }))).toEqual([]);
+    const s = buildInitialState(sampleAnswers({ addi: { debt: 600_000, installmentsRemaining: 3, installmentAmount: 200_000, dueDay: 10 } }), seqDeps());
+    expect(s.accounts.find((a) => a.name === 'Addi')!.dueDay).toBe(10);
+  });
+
   it('Addi sin deuda no exige cuotas', () => {
     const a = sampleAnswers({ addi: { debt: 0, installmentsRemaining: 0, installmentAmount: 0 }, reservations: { tcNu: 0, tcDavivienda: 0, addi: 0 } });
     expect(errorPaths(a)).toEqual([]);

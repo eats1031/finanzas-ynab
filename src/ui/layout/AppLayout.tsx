@@ -1,4 +1,9 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { backupStatus } from '../../data/backup/backup';
+import { getAllSettings } from '../../data/repositories/settingsRepo';
+import { todayInBogota } from '../../domain/dates';
+import { useDb } from '../db-context';
 import { cx } from '../components/ui';
 import { Fab } from '../features/transactions/QuickEntry';
 
@@ -16,9 +21,24 @@ const TABS = [
   { to: '/ajustes', label: 'Ajustes', icon: icon('M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.2-1.3L14.3 3h-4l-.4 2.4a7.5 7.5 0 0 0-2.2 1.3l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.6l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.2 1.3l.4 2.4h4l.4-2.4a7.5 7.5 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.3Z') },
 ];
 
-export function AppLayout() {
+function BackupBanner({ today }: { today: string }) {
+  const db = useDb();
+  const settings = useLiveQuery(() => getAllSettings(db), [db]);
+  if (!settings) return null;
+  const status = backupStatus(settings.lastBackupAt, today, settings.backupReminderDays);
+  if (!status.overdue) return null;
+  return (
+    <Link to="/ajustes" className="mx-5 mt-3 block rounded-2xl bg-amber-50 px-4 py-2.5 text-sm text-amber-900 ring-1 ring-amber-200 dark:bg-amber-950/50 dark:text-amber-100 dark:ring-amber-900">
+      <span className="font-semibold">Respaldo pendiente: </span>
+      {status.daysSince === null ? 'aún no has guardado una copia de tus datos.' : `tu última copia es de hace ${status.daysSince} días.`} Toca para hacerlo.
+    </Link>
+  );
+}
+
+export function AppLayout({ today = todayInBogota() }: { today?: string }) {
   return (
     <div className="mx-auto min-h-dvh max-w-lg pt-safe">
+      <BackupBanner today={today} />
       <main className="pb-32">
         <Outlet />
       </main>

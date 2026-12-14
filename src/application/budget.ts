@@ -56,7 +56,7 @@ export async function moveMoney(db: FinanzasDB, month: MonthKey, fromId: string,
   });
 }
 
-export async function addCategory(db: FinanzasDB, groupId: string, name: string, newId = () => crypto.randomUUID()): Promise<Category> {
+export async function addCategory(db: FinanzasDB, groupId: string, name: string, newId: () => string = () => crypto.randomUUID()): Promise<Category> {
   const clean = name.trim();
   if (!clean) throw new BudgetError('Ponle un nombre a la categoría');
   return db.transaction('rw', db.categories, db.categoryGroups, async () => {

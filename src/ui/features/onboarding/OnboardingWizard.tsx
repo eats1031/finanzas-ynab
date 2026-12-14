@@ -187,6 +187,9 @@ export function OnboardingWizard({ initial, onDone, onCancel }: Props) {
                 onChange={(v) => update((d) => { d.addi!.installmentsRemaining = v; })} error={errorFor('addi.installmentsRemaining')} />
               <MoneyInput label="Valor de la cuota mensual" value={answers.addi.installmentAmount}
                 onChange={(v) => update((d) => { d.addi!.installmentAmount = v; })} error={errorFor('addi.installmentAmount')} />
+              <NumberInput label="Día de pago de la cuota (opcional)" value={answers.addi.dueDay ?? 0} max={31}
+                hint="Para avisarte antes de que venza."
+                onChange={(v) => update((d) => { d.addi!.dueDay = v; })} error={errorFor('addi.dueDay')} />
               {warningsFor(['addi.']).map((w) => <Notice key={w.path} tone="warning">{w.message}</Notice>)}
             </>
           )}

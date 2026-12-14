@@ -9,7 +9,7 @@ import { emptyAnswers } from '../domain/onboarding/initialState';
 import type { FinanzasDB } from '../data/db';
 import { DbProvider, useDb } from './db-context';
 import { AccountsScreen } from './features/accounts/AccountsScreen';
-import { ComingSoon } from './features/ComingSoon';
+import { DashboardScreen } from './features/dashboard/DashboardScreen';
 import { OnboardingWizard } from './features/onboarding/OnboardingWizard';
 import { SettingsScreen } from './features/settings/SettingsScreen';
 import { AppLayout } from './layout/AppLayout';
@@ -52,14 +52,12 @@ function Root({ today }: { today?: string }) {
   return (
     <Routes>
       <Route path="/diagnostico" element={<EditOnboarding today={today} />} />
-      <Route element={<AppLayout />}>
+      <Route element={<AppLayout today={today} />}>
         <Route path="/cuentas" element={<AccountsScreen today={today} />} />
         <Route path="/cuentas/:id" element={<AccountDetail today={today} />} />
         <Route path="/presupuesto" element={<BudgetScreen today={today} />} />
         <Route path="/movimientos" element={<TransactionsScreen today={today} />} />
-        <Route path="/analisis" element={
-          <ComingSoon title="Análisis" phase={3} items={['Flujo de caja y tasa de ahorro', 'Ejecución del presupuesto', 'Salud de crédito y alertas', 'Días de respaldo']} />
-        } />
+        <Route path="/analisis" element={<DashboardScreen today={today} />} />
         <Route path="/ajustes" element={<SettingsScreen />} />
         <Route path="*" element={<Navigate to="/presupuesto" replace />} />
       </Route>

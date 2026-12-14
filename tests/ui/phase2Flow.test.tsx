@@ -48,7 +48,7 @@ describe('Fase 2 en pantalla', () => {
     await user.click(within(entry).getByRole('button', { name: 'Mercado' }));
     await user.click(within(entry).getByRole('button', { name: /^TC Nu/ }));
 
-    expect(await screen.findByRole('status')).toHaveTextContent(/Gasto de \$\s100\.000 guardado/);
+    expect(await screen.findByText(/Gasto de \$\s100\.000 guardado/)).toBeInTheDocument();
     expect(await available('Mercado')).toBe(500_000);
     expect(await available('Disponible para pagar TC Nu')).toBe(1_300_000);
     expect((await getBalances(db)).get(ids['TC Nu']!)).toBe(-1_300_000);
