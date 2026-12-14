@@ -94,6 +94,16 @@ describe('Mejora 1: agregar, editar y archivar productos', () => {
     await expect(updateAccountSettings(db, loan.id, { monthlyRate: 0.5 })).rejects.toBeInstanceOf(AccountSettingsError);
   });
 
+  it('renombrar productos (incluidos los del diagnóstico) actualiza su reserva de pago y evita duplicados', async () => {
+    await updateAccountSettings(db, ids['TC Nu']!, { name: 'TC Nu Morada personal' });
+    expect((await db.accounts.get(ids['TC Nu']!))?.name).toBe('TC Nu Morada personal');
+    expect((await db.categories.where('linkedAccountId').equals(ids['TC Nu']!).first())?.name).toBe('Disponible para pagar TC Nu Morada personal');
+    await updateAccountSettings(db, ids['Emergencias']!, { name: 'Fondo de emergencia' });
+    expect((await db.accounts.get(ids['Emergencias']!))?.name).toBe('Fondo de emergencia');
+    await expect(updateAccountSettings(db, ids['TC Davivienda']!, { name: 'tc nu morada personal' })).rejects.toThrow(/otra cuenta con ese nombre/);
+    await updateAccountSettings(db, ids['TC Davivienda']!, { name: 'TC Davivienda' }); // mismo nombre: permitido
+  });
+
   it('archivar: exige saldo $ 0 y sin Cajitas activas; reactivar exige la principal activa', async () => {
     const nu = ids['Cuenta Nu']!;
     await expect(setAccountArchived(db, nu, true)).rejects.toThrow(/saldo/);

@@ -39,9 +39,18 @@ export async function updateAccountSettings(db: FinanzasDB, id: string, patch: A
   if (patch.installmentsRemaining !== undefined && (!Number.isInteger(patch.installmentsRemaining) || patch.installmentsRemaining < 0)) {
     throw new AccountSettingsError('Cuotas restantes inválidas');
   }
-  await db.transaction('rw', db.accounts, async () => {
+  await db.transaction('rw', db.accounts, db.categories, async () => {
     const account = await db.accounts.get(id);
     if (!account) throw new AccountSettingsError('La cuenta no existe');
+    const newName = patch.name?.trim();
+    if (newName !== undefined && newName !== account.name) {
+      const taken = await db.accounts.filter((a) => a.id !== id && !a.closed && a.name.toLowerCase() === newName.toLowerCase()).count();
+      if (taken > 0) throw new AccountSettingsError('Ya tienes otra cuenta con ese nombre');
+      // la reserva de pago de tarjetas y créditos sigue el nombre nuevo
+      await db.categories.where('linkedAccountId').equals(id)
+        .filter((c) => c.name === `Disponible para pagar ${account.name}`)
+        .modify({ name: `Disponible para pagar ${newName}` });
+    }
     const next: Account = { ...account, updatedAt: now };
     for (const [key, value] of Object.entries(patch) as Array<[keyof AccountSettingsPatch, unknown]>) {
       if (value === undefined) delete next[key];
